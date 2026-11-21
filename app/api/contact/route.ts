@@ -6,6 +6,22 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(req: NextRequest) {
   try {
+    // Check the honeypot before rate limiting or any other backend work.
+    const body = await req.json();
+    const website =
+      body && typeof body.website === 'string' ? body.website.trim() : '';
+
+    if (website) {
+      return NextResponse.json(
+        {
+          success: true,
+          message: 'Message sent successfully!',
+          messagePT: 'Mensagem enviada com sucesso!',
+        },
+        { status: 200 }
+      );
+    }
+
     // 1. Identify client IP (Vercel provides x-forwarded-for reliably)
     const forwardedFor = req.headers.get('x-forwarded-for');
     const ip = forwardedFor
@@ -45,8 +61,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 3. Parse and validate request body
-    const body = await req.json();
+    // 3. Validate request body
     const email = typeof body.email === 'string' ? body.email.trim() : '';
     const message = typeof body.message === 'string' ? body.message.trim() : '';
 
@@ -170,4 +185,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-
