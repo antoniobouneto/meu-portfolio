@@ -27,20 +27,23 @@ export default function ContactSection() {
     const trimmedMessage = message.trim();
     const trimmedEmail = email.trim();
 
+    // Silently simulate success for honeypot submissions without contacting the API.
+    if (website.trim()) {
+      setErrorMessage('');
+      setSent(true);
+      setEmail('');
+      setMessage('');
+      setIsHuman(false);
+      setWebsite('');
+      setTimeout(() => setSent(false), 6000);
+      return;
+    }
+
     if (!isHuman) {
       setErrorMessage(
         language === 'EN'
           ? 'Please confirm you are not a robot before sending the message.'
           : 'Confirme que você não é um robô antes de enviar a mensagem.'
-      );
-      return;
-    }
-
-    if (website) {
-      setErrorMessage(
-        language === 'EN'
-          ? 'Submission rejected. Please try again.'
-          : 'Envio rejeitado. Tente novamente.'
       );
       return;
     }
@@ -82,7 +85,7 @@ export default function ContactSection() {
 
       const data = await res.json().catch(() => null);
 
-      if (res.status === 429) {
+      if (res.status ===  429) {
         const waitMinutes = data?.retryAfter ? Math.ceil(data.retryAfter / 60) : 10;
         setErrorMessage(
           language === 'EN'
@@ -201,16 +204,21 @@ export default function ContactSection() {
           className="w-full bg-surface-card border border-border-subtle rounded-lg px-4 py-3 text-sm text-on-surface focus:border-primary outline-none transition-all placeholder:text-text-muted resize-none"
         />
 
-        <input
-          type="text"
-          name="website"
-          value={website}
-          onChange={(e) => setWebsite(e.target.value)}
-          className="hidden"
-          tabIndex={-1}
-          autoComplete="off"
+        <div
+          className="absolute -z-10 h-0 w-0 overflow-hidden opacity-0 pointer-events-none"
           aria-hidden="true"
-        />
+        >
+          <label htmlFor="website">Website</label>
+          <input
+            id="website"
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+          />
+        </div>
 
         <label className="flex items-start gap-3 text-xs text-on-surface-variant cursor-pointer select-none">
           <input
